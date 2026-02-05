@@ -793,7 +793,7 @@
                     <p class="event-description">${event.description}</p>
 
                     <div class="card-actions">
-                        <button class="btn-card btn-register" onclick="alert('Registration opening for: ${event.eventName}')">
+                        <button class="btn-card btn-register" onclick="registerEvent(this, '${event.eventName}')">
                             Register
                         </button>
                         <button class="btn-card btn-interested" onclick="toggleInterest(this)">
@@ -809,6 +809,20 @@
         }
 
         /* --- 5. INTERACTION LOGIC --- */
+        function registerEvent(btn, eventName) {
+            const originalText = btn.innerText;
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            // Simulate API Call
+            setTimeout(() => {
+                alert(`Success! You have registered for: ${eventName}.\nCheck your email for confirmation details.`);
+                btn.innerText = "Registered";
+                btn.style.backgroundColor = "#059669"; // Green color
+                btn.style.cursor = "default";
+            }, 600);
+        }
+
         function toggleInterest(btn) {
             btn.classList.toggle('active');
             const icon = btn.querySelector('i');
