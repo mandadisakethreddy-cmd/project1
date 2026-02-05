@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events & Hackathons Hub | Student Career Platform</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ===== VIDEO BACKGROUND ===== */
+
+        #bgVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        .video-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            z-index: -1;
+        }
+
+
+        :root {
+            /* Colors */
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #64748B;
+            --bg-body: #F3F4F6;
+            --bg-sidebar: #0F172A;
+            --bg-card: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border-color: #E5E7EB;
+
+            /* Difficulty Colors */
+            --diff-beginner-bg: #D1FAE5;
+            --diff-beginner-text: #065F46;
+            --diff-intermediate-bg: #FEF3C7;
+            --diff-intermediate-text: #92400E;
+            --diff-advanced-bg: #FEE2E2;
+            --diff-advanced-text: #991B1B;
+
+            /* Mode Colors */
+            --mode-online-bg: #DBEAFE;
+            --mode-online-text: #1E40AF;
+            --mode-offline-bg: #E0E7FF;
+            --mode-offline-text: #3730A3;
+            --mode-hybrid-bg: #F3E8FF;
+            --mode-hybrid-text: #6D28D9;
+
+            /* Dimensions */
+            --sidebar-width: 260px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 50;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-text {
+            color: white;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            flex: 1;
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+            list-style: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.85rem 1rem;
+            color: #94A3B8;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .nav-item.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        /* --- Header Section --- */
+        .page-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .page-subtitle {
+            font-size: 1.125rem;
+            color: var(--text-muted);
+        }
+
+        /* --- Search & Filter Section --- */
+        .filter-bar {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .filter-top-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-container {
+            flex: 2;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .filter-select {
+            flex: 1;
+            min-width: 180px;
+            padding: 0.85rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: white;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .clear-btn {
+            padding: 0.85rem 1.5rem;
+            background: white;
+            border: 1px solid var(--border-color);
+            color: var(--secondary);
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .clear-btn:hover {
+            background: #F3F4F6;
+            color: var(--text-main);
+        }
+
+        /* --- Events Grid --- */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+            padding-bottom: 3rem;
+        }
+
+        /* --- Event Card --- */
+        .event-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        .event-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Completed State Style */
+        .event-card.completed {
+            opacity: 0.7;
+            background: #F9FAFB;
+        }
+
+        .event-card.completed .event-title {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Interested State Style */
+        .event-card.interested {
+            border: 2px solid var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .event-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-right: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Badge Variants */
+        .badge-difficulty {
+            color: #065F46;
+            background: var(--diff-beginner-bg);
+        }
+
+        /* Default to beginner */
+        .badge-difficulty.intermediate {
+            color: #92400E;
+            background: var(--diff-intermediate-bg);
+        }
+
+        .badge-difficulty.advanced {
+            color: #991B1B;
+            background: var(--diff-advanced-bg);
+        }
+
+        .badge-mode {
+            color: #1E40AF;
+            background: var(--mode-online-bg);
+        }
+
+        /* Default */
+        .badge-mode.offline {
+            color: #3730A3;
+            background: var(--mode-offline-bg);
+        }
+
+        .badge-mode.hybrid {
+            color: #6D28D9;
+            background: var(--mode-hybrid-bg);
+        }
+
+        .badge-type {
+            background: #EEF2FF;
+            color: #4F46E5;
+            border: 1px solid #C7D2FE;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .meta-icon {
+            width: 14px;
+            text-align: center;
+        }
+
+        .event-description {
+            color: var(--secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+            flex: 1;
+            /* Pushes buttons down */
+        }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: auto;
+        }
+
+        .btn-card {
+            padding: 0.6rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-register {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-register:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-interested {
+            background: white;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-interested:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Toggled Active State for Buttons */
+        .btn-interested.active {
+            background: #FEF3C7;
+            color: #92400E;
+            border-color: #FCD34D;
+        }
+
+        .btn-completed {
+            background: white;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .btn-completed:hover {
+            border-color: var(--text-muted);
+        }
+
+        .btn-completed.active {
+            background: #10B981;
+            color: white;
+            border-color: #10B981;
+        }
+
+        /* --- Empty State --- */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            color: #D1D5DB;
+            margin-bottom: 1rem;
+        }
+
+        .empty-text {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -100%;
+                height: 100%;
+                box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
+            .content-scroll {
+                padding: 1rem;
+            }
+
+            .filter-top-row {
+                flex-direction: column;
+            }
+
+            .search-container,
+            .filter-select,
+            .clear-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- VIDEO BACKGROUND -->
+    <video autoplay muted loop playsinline id="bgVideo">
+        <source src="bg video.mp4" type="video/mp4">
+    </video>
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-layer-group brand-icon"></i>
+
+            <span class="brand-text">CareerHub</span>
+        </div>
+        <ul class="nav-links">
+            <li><a class="nav-item" href="home.html"><i class="fa-solid fa-house"></i> Home</a></li>
+            <li><a class="nav-item" href="analytics.html"><i class="fa-solid fa-file-magnifying-glass"></i> Resume
+                    Analyzer</a></li>
+            <li><a class="nav-item" href="ai resume builder.html"><i class="fa-solid fa-chalkboard-user"></i> AI Resume
+                    Learner</a></li>
+            <li><a class="nav-item" href="creator.html"><i class="fa-solid fa-file-pen"></i> Resume Creator</a></li>
+            <li><a class="nav-item" href="tech build.html"><i class="fa-solid fa-microchip"></i> Tech Analysis</a></li>
+            <li><a class="nav-item active" href="events.html"><i class="fa-solid fa-trophy"></i> Events & Hackathons</a>
+            </li>
+            <li><a class="nav-item" href="login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+            <li><a class="nav-item" href="register.html"><i class="fa-solid fa-rocket"></i> Register</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div style="color: white; font-size: 0.8rem; opacity: 0.7;">&copy; 2024 Student Platform</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+        <div class="content-scroll">
+
+            <!-- Header Section -->
+            <header class="page-header">
+                <h1 class="page-title">Events & Hackathons Hub</h1>
+                <p class="page-subtitle">Discover opportunities to build skills and gain real-world experience.</p>
+            </header>
+
+            <!-- Search & Filter Section -->
+            <section class="filter-bar" id="filterBar">
+                <!-- Search Row -->
+                <div class="filter-top-row">
+                    <div class="search-container">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="searchInput" class="search-input"
+                            placeholder="Search events by name, skill, or category...">
+                    </div>
+
+                    <!-- Skill Filter -->
+                    <select id="skillFilter" class="filter-select">
+                        <option value="All">All Skill Types</option>
+                        <option value="Web Development">Web Development</option>
+                        <option value="Data Science / AI">Data Science / AI</option>
+                        <option value="Cloud / DevOps">Cloud / DevOps</option>
+                        <option value="Cybersecurity">Cybersecurity</option>
+                        <option value="App Development">App Development</option>
+                        <option value="General Coding">General Coding</option>
+                    </select>
+
+                    <!-- Difficulty Filter -->
+                    <select id="difficultyFilter" class="filter-select">
+                        <option value="All">All Difficulties</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                    </select>
+
+                    <!-- Mode Filter -->
+                    <select id="modeFilter" class="filter-select">
+                        <option value="All">All Modes</option>
+                        <option value="Online">Online</option>
+                        <option value="Offline">Offline</option>
+                        <option value="Hybrid">Hybrid</option>
+                    </select>
+
+                    <!-- Clear Button -->
+                    <button id="clearFiltersBtn" class="clear-btn">
+                        <i class="fa-solid fa-rotate-left"></i> Clear Filters
+                    </button>
+                </div>
+            </section>
+
+            <!-- Events Listing Section -->
+            <section id="eventsContainer" class="events-grid">
+                <!-- Event Cards Injected by JS -->
+            </section>
+
+        </div>
+    </main>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* --- 1. MOCK DATA --- */
+        const eventsData = [
+            {
+                eventName: "Global Code-a-Thon 2024",
+                eventType: "Hackathon",
+                skillType: "Web Development",
+                difficulty: "Intermediate",
+                mode: "Online",
+                duration: "48 Hours",
+                date: "2024-03-15",
+                description: "Build innovative web solutions using React, Node.js, or Python. Top 3 teams win cash prizes and mentorship机会。"
+            },
+            {
+                eventName: "AI for Earth Challenge",
+                eventType: "Contest",
+                skillType: "Data Science / AI",
+                difficulty: "Advanced",
+                mode: "Online",
+                duration: "1 Month",
+                date: "2024-04-01",
+                description: "Leverage machine learning to solve climate change issues. Open to students and professionals."
+            },
+            {
+                eventName: "Cloud Architecture Workshop",
+                eventType: "Workshop",
+                skillType: "Cloud / DevOps",
+                difficulty: "Beginner",
+                mode: "Hybrid",
+                duration: "3 Days",
+                date: "2024-03-20",
+                description: "Learn AWS fundamentals from industry experts. Includes hands-on labs and certification prep."
+            },
+            {
+                eventName: "CyberSec Capture The Flag",
+                eventType: "Hackathon",
+                skillType: "Cybersecurity",
+                difficulty: "Advanced",
+                mode: "Offline",
+                duration: "24 Hours",
+                date: "2024-05-10",
+                description: "Intense security challenges. Test your penetration testing skills against real-world scenarios."
+            },
+            {
+                eventName: "Mobile App Sprint",
+                eventType: "Hackathon",
+                skillType: "App Development",
+                difficulty: "Beginner",
+                mode: "Online",
+                duration: "1 Week",
+                date: "2024-03-25",
+                description: "Design and prototype a mobile app focused on accessibility and user experience."
+            },
+            {
+                eventName: "Python Bootcamp",
+                eventType: "Workshop",
+                skillType: "General Coding",
+                difficulty: "Beginner",
+                mode: "Offline",
+                duration: "2 Weeks",
+                date: "2024-06-01",
+                description: "From zero to hero. Master Python programming basics through daily projects."
+            },
+            {
+                eventName: "Kubernetes Mastery",
+                eventType: "Workshop",
+                skillType: "Cloud / DevOps",
+                difficulty: "Intermediate",
+                mode: "Online",
+                duration: "4 Hours",
+                date: "2024-04-12",
+                description: "Deep dive into container orchestration. Perfect for backend engineers."
+            },
+            {
+                eventName: "UI/UX Design Jam",
+                eventType: "Workshop",
+                skillType: "Web Development",
+                difficulty: "Intermediate",
+                mode: "Hybrid",
+                duration: "2 Days",
+                date: "2024-04-20",
+                description: "Collaborate with designers and developers to create beautiful, functional interfaces."
+            },
+            {
+                eventName: "Algorithmic Trading Challenge",
+                eventType: "Contest",
+                skillType: "Data Science / AI",
+                difficulty: "Advanced",
+                mode: "Online",
+                duration: "3 Days",
+                date: "2024-07-15",
+                description: "Develop trading algorithms using real historical market data."
+            }
+        ];
+
+        /* --- 2. DOM ELEMENTS --- */
+        const eventsContainer = document.getElementById('eventsContainer');
+        const searchInput = document.getElementById('searchInput');
+        const skillFilter = document.getElementById('skillFilter');
+        const difficultyFilter = document.getElementById('difficultyFilter');
+        const modeFilter = document.getElementById('modeFilter');
+        const clearBtn = document.getElementById('clearFiltersBtn');
+
+        /* --- 3. FILTER LOGIC --- */
+        function filterEvents() {
+            // Get current filter values
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedSkill = skillFilter.value;
+            const selectedDifficulty = difficultyFilter.value;
+            const selectedMode = modeFilter.value;
+
+            // Filter the eventsData array
+            const filteredEvents = eventsData.filter(event => {
+                // 1. Search Logic (checks Name, Skill, and Category/Type)
+                const matchesSearch =
+                    event.eventName.toLowerCase().includes(searchTerm) ||
+                    event.skillType.toLowerCase().includes(searchTerm) ||
+                    event.eventType.toLowerCase().includes(searchTerm);
+
+                // 2. Dropdown Filters
+                const matchesSkill = selectedSkill === 'All' || event.skillType === selectedSkill;
+                const matchesDifficulty = selectedDifficulty === 'All' || event.difficulty === selectedDifficulty;
+                const matchesMode = selectedMode === 'All' || event.mode === selectedMode;
+
+                // Return true only if ALL conditions are met
+                return matchesSearch && matchesSkill && matchesDifficulty && matchesMode;
+            });
+
+            // Render the filtered results
+            renderEvents(filteredEvents);
+        }
+
+        /* --- 4. RENDER LOGIC --- */
+        function renderEvents(events) {
+            // Clear current content
+            eventsContainer.innerHTML = '';
+
+            // Handle Empty State
+            if (events.length === 0) {
+                eventsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-regular fa-folder-open empty-icon"></i>
+                        <p class="empty-text">No matching events found. Try adjusting filters.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Generate Cards
+            events.forEach(event => {
+                const card = document.createElement('article');
+                card.className = `event-card`;
+                card.setAttribute('data-id', event.eventName); // For tracking state
+
+                // Determine Badge Classes
+                const diffClass = `badge-difficulty ${event.difficulty.toLowerCase()}`;
+                const modeClass = `badge-mode ${event.mode.toLowerCase()}`;
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3 class="event-title">${event.eventName}</h3>
+                        <div class="badges">
+                            <span class="badge badge-type">${event.eventType}</span>
+                            <span class="badge ${diffClass}">${event.difficulty}</span>
+                            <span class="badge ${modeClass}">${event.mode}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-meta">
+                        <div class="meta-item" title="Skill Type">
+                            <i class="fa-solid fa-code meta-icon"></i> ${event.skillType}
+                        </div>
+                        <div class="meta-item" title="Date">
+                            <i class="fa-regular fa-calendar meta-icon"></i> ${event.date}
+                        </div>
+                        <div class="meta-item" title="Duration">
+                            <i class="fa-regular fa-clock meta-icon"></i> ${event.duration}
+                        </div>
+                    </div>
+
+                    <p class="event-description">${event.description}</p>
+
+                    <div class="card-actions">
+                        <button class="btn-card btn-register" onclick="alert('Registration opening for: ${event.eventName}')">
+                            Register
+                        </button>
+                        <button class="btn-card btn-interested" onclick="toggleInterest(this)">
+                            <i class="fa-regular fa-heart"></i> Interested
+                        </button>
+                        <button class="btn-card btn-completed" onclick="toggleCompleted(this)">
+                            <i class="fa-regular fa-circle-check"></i> Completed
+                        </button>
+                    </div>
+                `;
+                eventsContainer.appendChild(card);
+            });
+        }
+
+        /* --- 5. INTERACTION LOGIC --- */
+        function toggleInterest(btn) {
+            btn.classList.toggle('active');
+            const icon = btn.querySelector('i');
+
+            if (btn.classList.contains('active')) {
+                icon.classList.remove('fa-regular');
+                icon.classList.add('fa-solid');
+            } else {
+                icon.classList.add('fa-regular');
+                icon.classList.remove('fa-solid');
+            }
+        }
+
+        function toggleCompleted(btn) {
+            const card = btn.closest('.event-card');
+            btn.classList.toggle('active');
+
+            if (btn.classList.contains('active')) {
+                card.classList.add('completed');
+            } else {
+                card.classList.remove('completed');
+            }
+        }
+
+        function resetFilters() {
+            searchInput.value = '';
+            skillFilter.value = 'All';
+            difficultyFilter.value = 'All';
+            modeFilter.value = 'All';
+            filterEvents(); // Re-render with empty filters
+        }
+
+        /* --- 6. EVENT LISTENERS --- */
+        // Update search dynamically while typing
+        searchInput.addEventListener('input', filterEvents);
+
+        // Update when dropdown changes
+        skillFilter.addEventListener('change', filterEvents);
+        difficultyFilter.addEventListener('change', filterEvents);
+        modeFilter.addEventListener('change', filterEvents);
+
+        // Clear filters
+        clearBtn.addEventListener('click', resetFilters);
+
+        /* --- 7. INITIAL RENDER --- */
+        // Render all events on page load
+        renderEvents(eventsData);
+
+    </script>
+</body>
+
+</html>

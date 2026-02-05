@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | AI Resume Screener</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Added for Sidebar Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ===== VIDEO BACKGROUND ===== */
+
+        #bgVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        .video-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            z-index: -1;
+        }
+
+        /* ===== VIDEO BACKGROUND ===== */
+        :root {
+            --sidebar-width: 260px;
+            --bg-sidebar: #0f172a;
+            /* Matches Tailwind slate-900 */
+            --text-sidebar: #94a3b8;
+            --text-sidebar-hover: #ffffff;
+        }
+
+        body {
+            /* Overridden to handle flex layout properly */
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            /* Allows Sidebar + Main to exist side-by-side */
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        .app-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-text {
+            color: white;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            color: #4f46e5;
+            font-size: 1.5rem;
+        }
+
+        /* Indigo-500 */
+
+        .nav-links {
+            flex: 1;
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+            list-style: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.85rem 1rem;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-sidebar-hover);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background-color: #4f46e5;
+            /* Primary color */
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 0.5rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #4f46e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-info div:first-child {
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-info div:last-child {
+            color: var(--text-sidebar);
+            font-size: 0.75rem;
+        }
+
+        /* --- NEW: Main Wrapper & Mobile Header --- */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            /* Keeps the form centered while fitting in the flex layout */
+            background-color: #f8fafc;
+            /* Matches body bg-slate-50 */
+        }
+
+        .mobile-header {
+            display: none;
+            background: white;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            z-index: 50;
+        }
+
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 1024px) {
+            .sidebar {
+                position: fixed;
+                left: -100%;
+                height: 100%;
+                box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- VIDEO BACKGROUND -->
+    <video autoplay muted loop playsinline id="bgVideo">
+        <source src="bg video.mp4" type="video/mp4">
+    </video>
+
+    <div class="app-layout">
+
+        <!-- SIDEBAR NAVIGATION (ADDED) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-layer-group brand-icon"></i>
+                <span class="brand-text">CareerHub</span>
+            </div>
+
+            <ul class="nav-links">
+                <li><a class="nav-item" href="home.html"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a class="nav-item" href="analytics.html"><i class="fa-solid fa-file-magnifying-glass"></i> Resume
+                        Analyzer</a></li>
+                <li><a class="nav-item" href="ai resume builder.html"><i class="fa-solid fa-chalkboard-user"></i> AI
+                        Resume Learner</a></li>
+
+                <li><a class="nav-item" href="creator.html"><i class="fa-solid fa-file-pen"></i> Resume Creator</a></li>
+                <li><a class="nav-item" href="tech build.html"><i class="fa-solid fa-microchip"></i> Tech Analysis</a>
+                </li>
+                <li><a class="nav-item" href="events.html"><i class="fa-solid fa-trophy"></i> Events & Hackathons</a>
+                </li>
+                <li><a class="nav-item" href="login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                <li><a class="nav-item active" href="register.html"><i class="fa-solid fa-rocket"></i> Register</a></li>
+                </a>
+
+                </li>
+
+            </ul>
+
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="avatar">JD</div>
+                    <div class="user-info">
+                        <div>John Doe</div>
+                        <div>Student</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WRAPPER (ADDED) -->
+        <div class="main-wrapper">
+
+            <!-- Mobile Hamburger Header (ADDED) -->
+            <div class="mobile-header">
+                <div style="font-weight: 700; font-size: 1.2rem; color: #0f172a;">CareerHub</div>
+                <button onclick="toggleSidebar()"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #0f172a;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <!-- SCROLLABLE CONTENT AREA (ADDED) -->
+            <div class="content-scroll">
+
+                <!-- ORIGINAL USER CODE (UNALTERED) -->
+                <!-- Note: Original body classes moved to a wrapper div to allow layout compatibility -->
+                <div class="bg-slate-50 flex items-center justify-center min-h-screen p-4">
+
+                    <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-slate-100">
+
+                        <div class="text-center mb-8">
+                            <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Create Account</h1>
+                            <p class="text-slate-500 mt-2 text-sm">Join the AI Resume Screener platform</p>
+                        </div>
+
+                        <div id="statusBox" class="hidden mb-6 p-4 rounded-xl text-sm text-center font-medium"></div>
+
+                        <form id="registerForm" class="space-y-5">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-400 mb-1 ml-1">Full
+                                    Name</label>
+                                <input type="text" id="fullName" placeholder="Enter your name" required
+                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none focus:bg-white transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-400 mb-1 ml-1">Email
+                                    Address</label>
+                                <input type="email" id="email" placeholder="email@example.com" required
+                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none focus:bg-white transition-all">
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-xs font-bold uppercase text-slate-400 mb-1 ml-1">Password</label>
+                                <input type="password" id="password" placeholder="••••••••••" required
+                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none focus:bg-white transition-all">
+                            </div>
+
+                            <button type="submit" id="regBtn"
+                                class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-[0.97]">
+                                Register Now
+                            </button>
+                        </form>
+
+                        <div class="mt-8 pt-6 border-t border-slate-100 text-center">
+                            <p class="text-sm text-slate-600 font-medium">
+                                Already have an account?
+                                <a href="login.html" class="text-blue-600 font-bold hover:underline">Sign In</a>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC (UNALTERED + TOGGLE SIDEBAR) -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const statusBox = document.getElementById('statusBox');
+            const btn = document.getElementById('regBtn');
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            btn.innerText = "Creating Account...";
+            btn.disabled = true;
+            btn.classList.replace('bg-blue-600', 'bg-slate-400');
+
+            try {
+                const response = await fetch('http://localhost:5000/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name: fullName, email: email, password: password })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    statusBox.innerText = "Account created! Redirecting...";
+                    statusBox.className = "mb-6 p-4 rounded-xl text-sm text-center font-medium bg-green-50 text-green-700 border border-green-200 block";
+                    setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+                } else {
+                    throw new Error(result.error || 'Registration failed');
+                }
+            } catch (error) {
+                statusBox.innerText = error.message;
+                statusBox.className = "mb-6 p-4 rounded-xl text-sm text-center font-medium bg-red-50 text-red-700 border border-red-200 block";
+                btn.innerText = "Register Now";
+                btn.disabled = false;
+                btn.classList.replace('bg-slate-400', 'bg-blue-600');
+            }
+        });
+    </script>
+</body>
+
+</html>

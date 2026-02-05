@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Learner | CareerHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- Sidebar & Layout CSS (Consistent) --- */
+        :root {
+            --sidebar-width: 260px;
+            --bg-sidebar: #0f172a;
+            --text-sidebar: #94a3b8;
+            --text-sidebar-hover: #ffffff;
+            --primary: #4f46e5;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .app-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-text {
+            color: white;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            color: #4f46e5;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            flex: 1;
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+            list-style: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.85rem 1rem;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-sidebar-hover);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background-color: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #4f46e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-info div:first-child {
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-info div:last-child {
+            color: var(--text-sidebar);
+            font-size: 0.75rem;
+        }
+
+        /* Main Content Wrapper */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            scroll-behavior: smooth;
+        }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            background: white;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* --- LEARNER PAGE SPECIFIC CSS --- */
+
+        .learner-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 2rem;
+        }
+
+        /* Resume Preview Area */
+        .resume-paper {
+            background: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            padding: 3rem;
+            /* Simulates A4 margin */
+            min-height: 800px;
+            font-family: 'Times New Roman', serif;
+            position: relative;
+            border: 1px solid #e2e8f0;
+        }
+
+        .resume-section {
+            padding: 1rem;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .resume-section:hover {
+            border-color: #93c5fd;
+            /* Blue border on hover */
+            background-color: #eff6ff;
+        }
+
+        .resume-section.active {
+            border-color: #3b82f6;
+            background-color: #dbeafe;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        /* The Pointer Visual */
+        .pointer-indicator {
+            position: absolute;
+            left: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ef4444;
+            /* Red pointer */
+            font-size: 1.5rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+            animation: bounce 1s infinite;
+        }
+
+        .resume-section.active .pointer-indicator {
+            opacity: 1;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translate(0, -50%);
+            }
+
+            50% {
+                transform: translate(5px, -50%);
+            }
+        }
+
+        /* Explanation Panel */
+        .explanation-panel {
+            position: sticky;
+            top: 2rem;
+            height: fit-content;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-icon {
+            color: var(--primary);
+            background: #e0e7ff;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+        }
+
+        .panel-content {
+            color: #64748b;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .ats-tip {
+            margin-top: 1.5rem;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 1rem;
+            border-radius: 8px;
+            color: #065f46;
+            font-size: 0.9rem;
+        }
+
+        /* ATS Calculation Section */
+        .ats-calc-section {
+            margin-top: 4rem;
+            background: #1e293b;
+            color: white;
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .ats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .ats-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .ats-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .ats-percent {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #38bdf8;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .learner-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -100%;
+                height: 100%;
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+
+            .ats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-layer-group brand-icon"></i>
+                <span class="brand-text">CareerHub</span>
+            </div>
+
+            <ul class="nav-links">
+                <li><a class="nav-item" href="home.html"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a class="nav-item" href="analytics.html"><i class="fa-solid fa-file-magnifying-glass"></i> Resume
+                        Analyzer</a></li>
+                <li><a class="nav-item active" href="ai resume builder.html"><i class="fa-solid fa-chalkboard-user"></i>
+                        AI Resume Learner</a></li>
+                <li><a class="nav-item" href="creator.html"><i class="fa-solid fa-file-pen"></i> Resume Creator</a></li>
+                <li><a class="nav-item" href="tech build.html"><i class="fa-solid fa-microchip"></i> Tech Analysis</a>
+                </li>
+                <li><a class="nav-item" href="events.html"><i class="fa-solid fa-trophy"></i> Events & Hackathons</a>
+                </li>
+                <li><a class="nav-item" href="login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                <li><a class="nav-item" href="register.html"><i class="fa-solid fa-rocket"></i> Register</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="avatar">JD</div>
+                    <div class="user-info">
+                        <div>John Doe</div>
+                        <div>Student</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WRAPPER -->
+        <div class="main-wrapper">
+            <div class="mobile-header">
+                <div style="font-weight: 700; font-size: 1.2rem; color: #0f172a;">CareerHub</div>
+                <button onclick="toggleSidebar()"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #0f172a;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <div class="content-scroll">
+
+                <header class="text-center mb-12">
+                    <span
+                        class="inline-block px-4 py-1.5 mb-4 text-xs font-bold tracking-wider text-blue-600 uppercase bg-blue-100 rounded-full">Educational
+                        Tool</span>
+                    <h1 class="text-4xl font-extrabold text-slate-800 tracking-tight mb-4">Understand Your Resume</h1>
+                    <p class="text-slate-500 text-lg max-w-2xl mx-auto">Hover over any section of the sample resume
+                        below to understand what recruiters look for and how AI reads it.</p>
+                </header>
+
+                <div class="learner-container">
+
+                    <!-- LEFT: RESUME MOCKUP -->
+                    <div class="resume-paper">
+
+                        <!-- Header Section -->
+                        <div class="resume-section" onclick="explain('header')" onmouseenter="explain('header')">
+                            <i class="fa-solid fa-caret-right pointer-indicator"></i>
+                            <h2
+                                style="font-size: 24px; font-weight: bold; text-align: center; text-transform: uppercase;">
+                                John Doe</h2>
+                            <p style="text-align: center; font-size: 14px; margin-top: 5px;">San Francisco, CA | (555)
+                                123-4567 | john.doe@email.com | linkedin.com/in/johndoe</p>
+                        </div>
+
+                        <!-- Summary Section -->
+                        <div class="resume-section" onclick="explain('summary')" onmouseenter="explain('summary')">
+                            <i class="fa-solid fa-caret-right pointer-indicator"></i>
+                            <h3
+                                style="font-size: 16px; font-weight: bold; border-bottom: 1px solid black; padding-bottom: 2px; margin-bottom: 8px;">
+                                PROFESSIONAL SUMMARY</h3>
+                            <p style="font-size: 14px; text-align: justify;">
+                                Results-oriented Software Engineer with a passion for algorithms and problem-solving.
+                                Proven track record of building scalable web applications. looking to leverage skills in
+                                React and Node.js to contribute to innovative projects.
+                            </p>
+                        </div>
+
+                        <!-- Skills Section -->
+                        <div class="resume-section" onclick="explain('skills')" onmouseenter="explain('skills')">
+                            <i class="fa-solid fa-caret-right pointer-indicator"></i>
+                            <h3
+                                style="font-size: 16px; font-weight: bold; border-bottom: 1px solid black; padding-bottom: 2px; margin-bottom: 8px;">
+                                TECHNICAL SKILLS</h3>
+                            <p style="font-size: 14px;"><strong>Languages:</strong> JavaScript (ES6+), Python, Java, SQL
+                            </p>
+                            <p style="font-size: 14px;"><strong>Frameworks:</strong> React.js, Node.js, Express, Django
+                            </p>
+                            <p style="font-size: 14px;"><strong>Tools:</strong> Git, Docker, AWS, Jenkins, Jira</p>
+                        </div>
+
+                        <!-- Experience Section -->
+                        <div class="resume-section" onclick="explain('experience')"
+                            onmouseenter="explain('experience')">
+                            <i class="fa-solid fa-caret-right pointer-indicator"></i>
+                            <h3
+                                style="font-size: 16px; font-weight: bold; border-bottom: 1px solid black; padding-bottom: 2px; margin-bottom: 8px;">
+                                WORK EXPERIENCE</h3>
+
+                            <div style="margin-bottom: 10px;">
+                                <div
+                                    style="display: flex; justify-content: space-between; font-weight: bold; font-size: 15px;">
+                                    <span>Tech Solutions Inc.</span>
+                                    <span>Jun 2023 - Present</span>
+                                </div>
+                                <div style="font-style: italic; font-size: 14px;">Junior Software Developer</div>
+                                <ul style="list-style-type: disc; margin-left: 20px; font-size: 14px; margin-top: 5px;">
+                                    <li>Developed and maintained 3 core web applications using React.js, improving load
+                                        time by 20%.</li>
+                                    <li>Collaborated with cross-functional teams to integrate RESTful APIs.</li>
+                                    <li>Fixed 50+ critical bugs leading to a 15% increase in user retention.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Education Section -->
+                        <div class="resume-section" onclick="explain('education')" onmouseenter="explain('education')">
+                            <i class="fa-solid fa-caret-right pointer-indicator"></i>
+                            <h3
+                                style="font-size: 16px; font-weight: bold; border-bottom: 1px solid black; padding-bottom: 2px; margin-bottom: 8px;">
+                                EDUCATION</h3>
+                            <div
+                                style="display: flex; justify-content: space-between; font-weight: bold; font-size: 15px;">
+                                <span>University of Technology</span>
+                                <span>2019 - 2023</span>
+                            </div>
+                            <div style="font-size: 14px;">Bachelor of Science in Computer Science</div>
+                            <div style="font-size: 14px;">GPA: 3.8/4.0</div>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT: EXPLANATION PANEL -->
+                    <div class="explanation-panel" id="explainPanel">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-arrow-pointer panel-icon"></i>
+                            Select a Section
+                        </div>
+                        <p class="panel-content">
+                            Hover over or click any part of the resume on the left (Header, Summary, Experience) to see
+                            a detailed breakdown of why it matters and how ATS parses it.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- ATS CALCULATION SECTION -->
+                <section class="ats-calc-section">
+                    <h2 class="text-3xl font-bold mb-4">How is ATS Score Calculated?</h2>
+                    <p class="text-slate-300 max-w-3xl mx-auto">Applicant Tracking Systems (ATS) use complex algorithms
+                        to rank resumes. While every system is different, most follow a weighted scoring model similar
+                        to this.</p>
+
+                    <div class="ats-grid">
+                        <div class="ats-card">
+                            <div class="ats-percent">40%</div>
+                            <h3 class="text-xl font-bold mb-2">Keyword Matching</h3>
+                            <p class="text-sm text-slate-300">
+                                Does your resume contain the <span class="text-white font-bold">exact keywords</span>
+                                from the job description? (e.g., "React.js" vs "React"). Context matters too.
+                            </p>
+                        </div>
+                        <div class="ats-card">
+                            <div class="ats-percent">30%</div>
+                            <h3 class="text-xl font-bold mb-2">Skills & Relevance</h3>
+                            <p class="text-sm text-slate-300">
+                                It's not just listing skills. It's about <span class="text-white font-bold">frequency
+                                    and placement</span>. Skills in the "Experience" section often weigh more than in a
+                                list.
+                            </p>
+                        </div>
+                        <div class="ats-card">
+                            <div class="ats-percent">30%</div>
+                            <h3 class="text-xl font-bold mb-2">Formatting & Structure</h3>
+                            <p class="text-sm text-slate-300">
+                                Can the bot read it? Columns, graphics, and weird fonts <span
+                                    class="text-white font-bold">break</span> the parser, resulting in a score of 0.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="text-center py-8 text-slate-400 text-sm border-t border-slate-200 mt-12 bg-white">
+                    &copy; 2026 CareerHub AI. All rights reserved.
+                </footer>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        /* --- EXPLANATION DATA MAPPING --- */
+        const explanations = {
+            'header': {
+                title: 'Contact Header',
+                icon: 'fa-id-card',
+                text: 'This is the first thing recruiters see. Keep it clean. Avoid photos (in US/UK). Ensure your email is professional (firstname.lastname@gmail.com).',
+                ats: '<strong>ATS Tip:</strong> Do not put this info in the "Header" or "Footer" section of a Word doc, as some parsers ignore those areas. Put it in the main body.'
+            },
+            'summary': {
+                title: 'Professional Summary',
+                icon: 'fa-user-pen',
+                text: 'Your pitch in 3-4 lines. Describe WHO you are, WHAT you can do, and your biggest ACHIEVEMENT. Use separate keywords here.',
+                ats: '<strong>ATS Tip:</strong> This is a keyword goldmine. ATS scans this to categorize you immediately (e.g., "Software Engineer" vs "Data Analyst").'
+            },
+            'skills': {
+                title: 'Technical Skills',
+                icon: 'fa-code',
+                text: 'List hard skills grouped by category. This allows recruiters to quickly check if you meet the hard requirements.',
+                ats: '<strong>ATS Tip:</strong> Use standard naming. Don\'t write "ReactJS/Redux" as one word. Write "React.js, Redux".'
+            },
+            'experience': {
+                title: 'Work Experience',
+                icon: 'fa-briefcase',
+                text: 'The core of your resume. Use bullet points starting with Action Verbs (Developed, Led, Created). Focus on IMPACT (numbers, percentages), not just duties.',
+                ats: '<strong>ATS Tip:</strong> Most weight is given here. If you mention a skill (e.g., Python) in a job description, it counts significantly more than just listing it in the skills section.'
+            },
+            'education': {
+                title: 'Education',
+                icon: 'fa-graduation-cap',
+                text: 'Keep it simple. Degree, Major, University, Date. If you have 2+ years of experience, move this to the bottom.',
+                ats: '<strong>ATS Tip:</strong> Acronyms matter. Write "Bachelor of Science (BS)" to catch both "BS" and "Bachelor" keywords.'
+            }
+        };
+
+        function explain(sectionId) {
+            // 1. Highlight the Section on the Resume
+            document.querySelectorAll('.resume-section').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active'); // Note: event bubbling might need handling if triggered by mouseenter
+
+            // 2. Update the Panel Content
+            const data = explanations[sectionId];
+            const panel = document.getElementById('explainPanel');
+
+            panel.innerHTML = `
+                <div class="panel-title">
+                    <i class="fa-solid ${data.icon} panel-icon"></i>
+                    ${data.title}
+                </div>
+                <p class="panel-content">
+                    ${data.text}
+                </p>
+                <div class="ats-tip">
+                    <i class="fa-solid fa-robot" style="margin-right: 5px;"></i> ${data.ats}
+                </div>
+            `;
+        }
+
+        // Handle mouseenter differently to avoid conflict with click if needed, 
+        // but for this simple demo, reusing 'explain' works fine.
+        // We added explicit event listeners in HTML.
+    </script>
+</body>
+
+</html>

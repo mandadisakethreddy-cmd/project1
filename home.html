@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | CareerHub AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- Sidebar & Layout CSS (Consistent with System) --- */
+        :root {
+            --sidebar-width: 260px;
+            --bg-sidebar: #0f172a;
+            --text-sidebar: #94a3b8;
+            --text-sidebar-hover: #ffffff;
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .app-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-text {
+            color: white;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            color: #4f46e5;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            flex: 1;
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+            list-style: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.85rem 1rem;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-sidebar-hover);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background-color: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #4f46e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-info div:first-child {
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-info div:last-child {
+            color: var(--text-sidebar);
+            font-size: 0.75rem;
+        }
+
+        /* Main Content */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            background: white;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* --- Custom Home Page CSS --- */
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 480px;
+        }
+
+        /* Abstract Background Shapes */
+        .hero-bg-shape {
+            position: absolute;
+            opacity: 0.1;
+            filter: blur(60px);
+            z-index: 0;
+        }
+
+        .shape-1 {
+            top: -10%;
+            left: -5%;
+            width: 400px;
+            height: 400px;
+            background: #4f46e5;
+            border-radius: 50%;
+        }
+
+        .shape-2 {
+            bottom: -10%;
+            right: -5%;
+            width: 300px;
+            height: 300px;
+            background: #ec4899;
+            border-radius: 50%;
+        }
+
+        .hero-content {
+            z-index: 1;
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-highlight {
+            color: #6366f1;
+            background: linear-gradient(to right, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 1rem 2rem;
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-radius: 99px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(79, 70, 229, 0.4);
+            text-decoration: none;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.6);
+        }
+
+        /* Verified Profiles Section */
+        .verified-section {
+            padding: 4rem 2rem;
+            background-color: white;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-desc {
+            color: #64748b;
+        }
+
+        .profiles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .profile-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
+            border-color: #cbd5e1;
+        }
+
+        .profile-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .verified-badge {
+            color: #2563eb;
+            /* LinkedIn Blue */
+            font-size: 0.9rem;
+            margin-left: 4px;
+        }
+
+        .profile-role {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .li-icon {
+            margin-left: auto;
+            color: #0a66c2;
+            font-size: 1.5rem;
+            opacity: 0.8;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: #e0e7ff;
+            color: #4f46e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                position: fixed;
+                left: -100%;
+                height: 100%;
+                box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-layout">
+        <!-- SIDEBAR (Consistent) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-layer-group brand-icon"></i>
+                <span class="brand-text">CareerHub</span>
+            </div>
+
+            <ul class="nav-links">
+                <li><a class="nav-item active" href="home.html"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a class="nav-item" href="analytics.html"><i class="fa-solid fa-file-magnifying-glass"></i> Resume Analyzer</a></li>
+                <li><a class="nav-item" href="ai resume builder.html"><i class="fa-solid fa-chalkboard-user"></i> AI Resume Learner</a></li>
+                <li><a class="nav-item" href="creator.html"><i class="fa-solid fa-file-pen"></i> Resume Creator</a></li>
+                <li><a class="nav-item" href="tech build.html"><i class="fa-solid fa-microchip"></i> Tech Analysis</a></li>
+                <li><a class="nav-item" href="events.html"><i class="fa-solid fa-trophy"></i> Events & Hackathons</a></li>
+                <li><a class="nav-item" href="login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                <li><a class="nav-item" href="register.html"><i class="fa-solid fa-rocket"></i> Register</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="avatar">JD</div>
+                    <div class="user-info">
+                        <div>John Doe</div>
+                        <div>Student</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WRAPPER -->
+        <div class="main-wrapper">
+            <!-- Mobile Header -->
+            <div class="mobile-header">
+                <div style="font-weight: 700; font-size: 1.2rem; color: #0f172a;">CareerHub</div>
+                <button onclick="toggleSidebar()"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #0f172a;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <div class="content-scroll">
+
+                <!-- HERO SECTION -->
+                <section class="hero-section">
+                    <div class="hero-bg-shape shape-1"></div>
+                    <div class="hero-bg-shape shape-2"></div>
+
+                    <div class="hero-content">
+                        <div
+                            class="inline-block px-4 py-1.5 mb-6 text-xs font-bold tracking-wider text-indigo-300 uppercase bg-indigo-900/50 rounded-full border border-indigo-500/30">
+                            New: AI Resume Analysis
+                        </div>
+                        <h1 class="hero-title">
+                            Build Your <span class="hero-highlight">Resume</span><br>
+                            That Gets You Hired
+                        </h1>
+                        <p class="hero-subtitle">
+                            Leverage AI to analyze, build, and optimize your professional profile.
+                            Join thousands of developers landing their dream jobs.
+                        </p>
+                        <div class="flex flex-wrap justify-center gap-4">
+                            <a href="#" class="cta-button">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                Create Resume
+                            </a>
+                            <a href="analytics.html"
+                                class="px-8 py-4 text-white font-semibold rounded-full border border-white/20 hover:bg-white/10 transition-all">
+                                Analyze Existing
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FEATURES OVERVIEW -->
+                <section class="bg-slate-50">
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fa-solid fa-bullseye"></i></div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">AI Scoring</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed">Get instant feedback on your resume with
+                                our advanced ATS scanning technology to improve hireability.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fa-solid fa-code"></i></div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">Tech Stack Analysis</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed">Analyze your technical skills against job
+                                descriptions to find gaps and learning opportunities.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fa-solid fa-pen-nib"></i></div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">Smart Builder</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed">Use professional templates tailored for
+                                the tech industry to create standout resumes in minutes.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VERIFIED ACCOUNTS SECTION -->
+                <section class="verified-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Trusted by Top Talent</h2>
+                        <p class="section-desc">Join a community of professionals from leading companies.</p>
+                    </div>
+
+                    <div class="profiles-grid">
+                        <!-- Profile 1 -->
+                        <a href="https://www.linkedin.com/" target="_blank" class="profile-card"
+                            style="text-decoration: none;">
+                            <img src="https://ui-avatars.com/api/?name=Sarah+Chen&background=random" alt="User"
+                                class="profile-img">
+                            <div>
+                                <div class="font-bold text-slate-800 flex items-center">
+                                    Sarah Chen
+                                    <i class="fa-solid fa-circle-check verified-badge" title="Verified Account"></i>
+                                </div>
+                                <div class="profile-role">Senior Frontend Dev @ Google</div>
+                            </div>
+                            <i class="fa-brands fa-linkedin li-icon"></i>
+                        </a>
+
+                        <!-- Profile 2 -->
+                        <a href="https://www.linkedin.com/" target="_blank" class="profile-card"
+                            style="text-decoration: none;">
+                            <img src="https://ui-avatars.com/api/?name=Mike+Ross&background=random" alt="User"
+                                class="profile-img">
+                            <div>
+                                <div class="font-bold text-slate-800 flex items-center">
+                                    Mike Ross
+                                    <i class="fa-solid fa-circle-check verified-badge" title="Verified Account"></i>
+                                </div>
+                                <div class="profile-role">Full Stack Engineer @ Netflix</div>
+                            </div>
+                            <i class="fa-brands fa-linkedin li-icon"></i>
+                        </a>
+
+                        <!-- Profile 3 -->
+                        <a href="https://www.linkedin.com/" target="_blank" class="profile-card"
+                            style="text-decoration: none;">
+                            <img src="https://ui-avatars.com/api/?name=Alex+Morgan&background=random" alt="User"
+                                class="profile-img">
+                            <div>
+                                <div class="font-bold text-slate-800 flex items-center">
+                                    Alex Morgan
+                                    <i class="fa-solid fa-circle-check verified-badge" title="Verified Account"></i>
+                                </div>
+                                <div class="profile-role">Product Manager @ Amazon</div>
+                            </div>
+                            <i class="fa-brands fa-linkedin li-icon"></i>
+                        </a>
+                    </div>
+                </section>
+
+                <footer class="text-center py-8 text-slate-400 text-sm border-t border-slate-200 mt-auto bg-white">
+                    &copy; 2026 CareerHub AI. All rights reserved.
+                </footer>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+    </script>
+</body>
+
+</html>
